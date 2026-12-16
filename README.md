@@ -6,8 +6,6 @@ A JD-tailored resume optimization agent. Give it a job description and your resu
 npm install && npm run dev
 ```
 
-Open <http://localhost:3000>.
-
 ## LLM setup
 
 Copy `.env.example` to `.env.local` and configure any OpenAI-compatible endpoint:
