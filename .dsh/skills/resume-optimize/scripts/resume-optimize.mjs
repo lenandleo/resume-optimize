@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * resume-expert CLI — 「简历专家」本地应用的命令行客户端。
+ * resume-optimize CLI — 「resume-optimize」本地应用的命令行客户端。
  *
  * 用法：
- *   node scripts/resume-expert.mjs status
- *   node scripts/resume-expert.mjs start
- *   node scripts/resume-expert.mjs analyze --input input.json [--style ai-product] [--out DIR]
- *   node scripts/resume-expert.mjs optimize --input input.json [--style concise] [--out DIR]
- *   node scripts/resume-expert.mjs bullet --input input.json --question "..." --purpose "..." --answer "..." [--out DIR]
+ *   node scripts/resume-optimize.mjs status
+ *   node scripts/resume-optimize.mjs start
+ *   node scripts/resume-optimize.mjs analyze --input input.json [--style ai-product] [--out DIR]
+ *   node scripts/resume-optimize.mjs optimize --input input.json [--style concise] [--out DIR]
+ *   node scripts/resume-optimize.mjs bullet --input input.json --question "..." --purpose "..." --answer "..." [--out DIR]
  *
  * 环境变量：
- *   RESUME_EXPERT_URL     应用地址（默认 http://127.0.0.1:3000）
- *   RESUME_EXPERT_PORT    端口（默认 3000；被系统保留或占用时可用 --port 3300）
- *   RESUME_EXPERT_APP     手工指定应用根目录（默认从脚本位置或当前目录向上查找 package.json name=resume-expert）
+ *   RESUME_OPTIMIZE_URL     应用地址（默认 http://127.0.0.1:3000）
+ *   RESUME_OPTIMIZE_PORT    端口（默认 3000；被系统保留或占用时可用 --port 3300）
+ *   RESUME_OPTIMIZE_APP     手工指定应用根目录（默认从脚本位置或当前目录向上查找 package.json name=resume-optimize）
  */
 import { existsSync, openSync, readFileSync } from "node:fs";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -22,7 +22,7 @@ import { spawn } from "node:child_process";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ENV = process.env;
-const DEFAULT_PORT = String(ENV.RESUME_EXPERT_PORT || "3000");
+const DEFAULT_PORT = String(ENV.RESUME_OPTIMIZE_PORT || "3000");
 const STYLES = ["concise", "reduce-exaggeration", "ai-product", "tob-saas"];
 const DEFAULT_COMPANY_TYPE = "中型公司";
 const DEFAULT_JOB_STAGE = "社招-中级";
@@ -55,7 +55,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  console.log(`简历专家 CLI
+  console.log(`resume-optimize CLI
 
   命令:
     status                                         查看应用状态（需要应用已启动）
@@ -71,9 +71,9 @@ function usage() {
     --base URL    覆盖应用地址（如 http://127.0.0.1:3300）
     --port N      覆盖端口（默认 3000）
     --style       ${STYLES.join(" | ")}（analyze 默认 ai-product）
-    --out DIR     输出目录（默认 ./resume-expert-out）
+    --out DIR     输出目录（默认 ./resume-optimize-out）
 
-  环境变量: RESUME_EXPERT_URL / RESUME_EXPERT_PORT / RESUME_EXPERT_APP`);
+  环境变量: RESUME_OPTIMIZE_URL / RESUME_OPTIMIZE_PORT / RESUME_OPTIMIZE_APP`);
 }
 
 function fail(message) {
@@ -91,7 +91,7 @@ function findAppRootFrom(startDir) {
     const pkg = path.join(dir, "package.json");
     if (existsSync(pkg)) {
       try {
-        if (JSON.parse(readFileSync(pkg, "utf8")).name === "resume-expert") return dir;
+        if (JSON.parse(readFileSync(pkg, "utf8")).name === "resume-optimize") return dir;
       } catch {
         /* ignore */
       }
@@ -104,7 +104,7 @@ function findAppRootFrom(startDir) {
 }
 
 function findAllRoot() {
-  if (ENV.RESUME_EXPERT_APP && existsSync(ENV.RESUME_EXPERT_APP)) return ENV.RESUME_EXPERT_APP;
+  if (ENV.RESUME_OPTIMIZE_APP && existsSync(ENV.RESUME_OPTIMIZE_APP)) return ENV.RESUME_OPTIMIZE_APP;
   return findAppRootFrom(SCRIPT_DIR) || findAppRootFrom(process.cwd());
 }
 
@@ -119,7 +119,7 @@ async function request(pathname, { method = "GET", body, timeoutMs = 300000 } = 
     });
   } catch (err) {
     const code = err?.cause?.code || err?.code || err?.name || "";
-    console.error(`无法连接简历专家应用（${BASE}）：${[code, err?.message].filter(Boolean).join(" ")}`);
+    console.error(`无法连接resume-optimize应用（${BASE}）：${[code, err?.message].filter(Boolean).join(" ")}`);
     console.error("请先启动应用：在应用根目录运行 npm run dev（默认 3000 端口），或运行本脚本 start。");
     console.error("若该端口无法监听/已被占用，改用其他端口（例如 3300）并给本脚本加 --port 3300。");
     process.exit(2);
@@ -205,7 +205,7 @@ function resolveStyle(style) {
 }
 
 async function prepareOut(outOpt) {
-  const dir = path.resolve(typeof outOpt === "string" ? outOpt : "resume-expert-out");
+  const dir = path.resolve(typeof outOpt === "string" ? outOpt : "resume-optimize-out");
   await mkdir(dir, { recursive: true });
   return dir;
 }
@@ -353,11 +353,11 @@ async function cmdStart(opts) {
     return;
   }
   const appRoot = findAllRoot();
-  if (!appRoot) fail("找不到应用根目录（package.json name=resume-expert）。可用 RESUME_EXPERT_APP 指定。");
+  if (!appRoot) fail("找不到应用根目录（package.json name=resume-optimize）。可用 RESUME_OPTIMIZE_APP 指定。");
   const nextBin = path.join(appRoot, "node_modules", "next", "dist", "bin", "next");
   if (!existsSync(nextBin)) fail(`未安装依赖：请在 ${appRoot} 执行 npm install。`);
   const port = String(opts.port || DEFAULT_PORT);
-  const logPath = path.join(appRoot, ".resume-expert-server.log");
+  const logPath = path.join(appRoot, ".resume-optimize-server.log");
   const fd = openSync(logPath, "a");
   const child = spawn(process.execPath, [nextBin, "dev", "--port", port], {
     cwd: appRoot,
@@ -467,7 +467,7 @@ async function main() {
     usage();
     return;
   }
-  BASE = String(opts.base || ENV.RESUME_EXPERT_URL || `http://127.0.0.1:${opts.port || DEFAULT_PORT}`).replace(
+  BASE = String(opts.base || ENV.RESUME_OPTIMIZE_URL || `http://127.0.0.1:${opts.port || DEFAULT_PORT}`).replace(
     /\/+$/,
     ""
   );

@@ -1,6 +1,6 @@
-# 简历专家 API 与数据结构
+# resume-optimize API 与数据结构
 
-应用默认地址 `http://127.0.0.1:3000`（可用 `--base`、`--port` 或 `RESUME_EXPERT_URL` 覆盖）。
+应用默认地址 `http://127.0.0.1:3000`（可用 `--base`、`--port` 或 `RESUME_OPTIMIZE_URL` 覆盖）。
 所有请求/响应均为 JSON，UTF-8。
 
 ## 接口
@@ -78,7 +78,7 @@
 | `reduce-exaggeration` | 降低夸张 |
 | `tob-saas` | 更偏 ToB SaaS |
 
-## CLI（scripts/resume-expert.mjs）
+## CLI（scripts/resume-optimize.mjs）
 
 ```text
 node script status
@@ -88,7 +88,7 @@ node script optimize --input input.json [--style concise] [--out DIR]
 node script bullet --input input.json --question Q --purpose P --answer A [--out DIR]
 ```
 
-- 公共选项：`--base URL`、`--port N`、`--out DIR`（默认 `./resume-expert-out`）。
+- 公共选项：`--base URL`、`--port N`、`--out DIR`（默认 `./resume-optimize-out`）。
 - `--input -` 从标准输入读取。
 - analyze 写出 `analysis.json`、`final-resume.md`、`interview-prep.md`；optimize 写出 `optimized-items.json` / `.md`；bullet 追加写入 `followups.md`。
 - `mode=mock` 时 CLI 会打印警告。

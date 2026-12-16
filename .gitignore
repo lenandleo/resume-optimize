@@ -8,8 +8,8 @@ out
 # local caches / outputs
 .tools
 .npm-cache
-resume-expert-out
-.resume-expert-server.log
+resume-optimize-out
+.resume-optimize-server.log
 *.log
 .DS_Store
 Thumbs.db
