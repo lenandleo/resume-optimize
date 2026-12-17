@@ -1,6 +1,11 @@
 ---
 name: resume-optimize
+version: 1.0.0
+display_name: 简历优化
+display_name_en: Resume Optimize
 description: 基于目标岗位 JD 优化简历：调用本地「resume-optimize」Next.js 应用完成 JD 解析、简历诊断、匹配度分析、经历追问、bullet 改写、最终简历与面试准备。
+description_zh: 基于目标岗位 JD 优化简历：JD 解析、简历诊断、匹配度分析、经历追问、bullet 改写、定制简历与面试准备。
+description_en: "Optimize a resume for a target job description: JD analysis, resume diagnosis, requirement matching, follow-up questions, bullet rewrites, a tailored resume, and interview prep."
 whenToUse: 用户要针对某个岗位 JD 优化/改写/诊断简历、评估简历与岗位匹配度、生成岗位定制版简历、根据经历追问补全简历 bullet、或准备面试问答时使用。
 ---
 
